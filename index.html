@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Simulateur Impôt 2025</title>
+    <title>Simulateur Impôt 2026</title>
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,9 +12,234 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
+      :root {
+        --black: #1a1a1a;
+        --white: #ffffff;
+        --orange: #ffa500;
+        --gray: #888888;
+        --green: #4caf50;
+        --light-bg: #f5f5f5;
+        --lighter-bg: #ffffff;
+        --dark-bg: #2c2c2c;
+        --darker-bg: #232323;
+        --button-bg: #f0f0f0;
+        --button-text: #333;
+      }
+
       body {
         font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
+        transition: background-color 0.3s, color 0.3s;
       }
+
+      body.light-theme {
+        background-color: var(--light-bg);
+        color: var(--black);
+      }
+
+      body.dark-theme {
+        background-color: var(--black);
+        color: var(--white);
+      }
+
+      .banner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background-color: var(--orange);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        z-index: 100;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 10px;
+      }
+
+      .banner-container {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+      }
+
+      .banner-logo {
+        width: 60px;
+        height: auto;
+        border-radius: 50%;
+        border: 3px solid rgb(255, 255, 255);
+        margin-right: 10px;
+        margin-left: 30px;
+      }
+
+      .banner-text {
+        font-size: 1.2rem;
+        font-weight: bold;
+        white-space: nowrap;
+        text-align: center;
+        flex-grow: 1;
+      }
+
+      .theme-switch {
+        background-color: var(--button-bg);
+        color: var(--button-text);
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background-color 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        margin-right: 2rem;
+      }
+
+      .theme-switch:hover,
+      #themeToggle:hover {
+        background-color: #e69500;
+        color: var(--white);
+      }
+
+      .theme-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        pointer-events: none;
+      }
+
+      .light-theme .sun-icon {
+        display: none;
+      }
+
+      .dark-theme .sun-icon {
+        display: block;
+      }
+
+      .light-theme .moon-icon {
+        display: block;
+      }
+
+      .dark-theme .moon-icon {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .banner {
+          padding: 8px 12px;
+        }
+        .banner-logo {
+          width: 30px;
+          margin-left: 8px;
+        }
+        .banner-text {
+          font-size: 1rem;
+        }
+        .theme-switch {
+          width: 2.5rem;
+          height: 2.5rem;
+          margin-right: 0.5rem;
+        }
+      }
+
+      /* Adaptation thème sombre sur les cartes du simulateur */
+      body.dark-theme .bg-slate-50,
+      body.dark-theme .bg-slate-50\/50 {
+        background-color: var(--darker-bg) !important;
+      }
+
+      body.dark-theme .bg-white {
+        background-color: var(--dark-bg) !important;
+        color: var(--white);
+      }
+
+      body.dark-theme .bg-slate-100 {
+        background-color: #383838 !important;
+        color: #f1f5f9 !important;
+      }
+
+      body.dark-theme .bg-blue-50\/50 {
+        background-color: rgba(30, 58, 138, 0.25) !important;
+        border-color: rgba(59, 130, 246, 0.35) !important;
+      }
+
+      body.dark-theme .bg-indigo-50,
+      body.dark-theme .bg-indigo-50\/50 {
+        background-color: rgba(49, 46, 129, 0.3) !important;
+        border-color: rgba(99, 102, 241, 0.35) !important;
+      }
+
+      body.dark-theme .bg-emerald-50\/30 {
+        background-color: rgba(6, 78, 59, 0.25) !important;
+      }
+
+      body.dark-theme .bg-green-50 {
+        background-color: rgba(20, 83, 45, 0.35) !important;
+        border-color: rgba(34, 197, 94, 0.35) !important;
+        color: #86efac !important;
+      }
+
+      body.dark-theme .bg-yellow-50 {
+        background-color: rgba(113, 63, 18, 0.35) !important;
+        border-color: rgba(234, 179, 8, 0.4) !important;
+      }
+
+      body.dark-theme .bg-amber-50 {
+        background-color: rgba(120, 53, 15, 0.35) !important;
+      }
+
+      body.dark-theme .bg-red-50 {
+        background-color: rgba(127, 29, 29, 0.35) !important;
+        border-color: rgba(239, 68, 68, 0.35) !important;
+      }
+
+      body.dark-theme .border-slate-200,
+      body.dark-theme .border-slate-300,
+      body.dark-theme .border-slate-100,
+      body.dark-theme .border-blue-100,
+      body.dark-theme .border-indigo-100,
+      body.dark-theme .border-indigo-200 {
+        border-color: #404040 !important;
+      }
+
+      body.dark-theme .text-slate-900,
+      body.dark-theme .text-slate-800,
+      body.dark-theme .text-slate-700,
+      body.dark-theme .text-indigo-900 {
+        color: #f8fafc !important;
+      }
+
+      body.dark-theme .text-slate-600,
+      body.dark-theme .text-slate-500,
+      body.dark-theme .text-slate-400 {
+        color: #cbd5e1 !important;
+      }
+
+      body.dark-theme .text-blue-800,
+      body.dark-theme .text-indigo-700,
+      body.dark-theme .text-indigo-600 {
+        color: #93c5fd !important;
+      }
+
+      body.dark-theme .text-amber-900 {
+        color: #fde68a !important;
+      }
+
+      body.dark-theme .text-amber-700 {
+        color: #fcd34d !important;
+      }
+
+      body.dark-theme input,
+      body.dark-theme select {
+        background-color: #1f1f1f !important;
+        color: #ffffff !important;
+        border-color: #4b5563 !important;
+      }
+
+      body.dark-theme .bg-indigo-600 {
+        background-color: #4f46e5 !important;
+        color: #ffffff !important;
+      }
+
       [v-cloak] { display: none; }
     </style>
 
@@ -37,7 +262,7 @@
 }
 </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="light-theme antialiased">
     <div id="root"></div>
     <script type="module" src="./index.tsx"></script>
   </body>
