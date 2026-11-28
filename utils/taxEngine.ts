@@ -152,7 +152,7 @@ function calculateTaxBrut(rni: number, parts: number) {
     if (details.length === 0) {
         details.push('Tranche 0% : 0€ * 0% = 0€');
     }
-    return { tax: Math.floor(totalTaxBrut * parts), highestRate, qf, bracketData, details };
+    return { tax: Math.round(totalTaxBrut * parts), highestRate, qf, bracketData, details };
 }
 
 function applyDecote(tax: number, isCouple: boolean) {
