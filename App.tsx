@@ -64,7 +64,7 @@ const App: React.FC = () => {
                 <h2 className="text-2xl font-extrabold text-slate-900">Simulateur Impôt 2026</h2>
             </div>
             <p className="text-slate-500 max-w-2xl">
-                Calcul précis basé sur les barèmes 2025 (revenus 2024). Gestion du quotient familial et optimisation PER.
+                Calcul précis basé sur les barèmes 2026 (revenus 2025). Gestion du quotient familial, décote, CEHR et optimisation PER.
             </p>
           </div>
 
