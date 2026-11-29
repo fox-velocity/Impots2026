@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google user profile shared across Fox Velocity apps",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["userId", "email", "createdAt", "updatedAt"]
+    },
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "Stock portfolio document used by transaction-two-rho",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "key": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "shortName": { "type": "string", "maxLength": 30 },
+        "ticker": { "type": "string", "maxLength": 100 },
+        "externalIsin": { "type": "string", "maxLength": 30 },
+        "externalMic": { "type": "string", "maxLength": 20 },
+        "yahooTicker": { "type": "string", "maxLength": 30 },
+        "rows": { "type": "array" },
+        "projectionType": { "type": "string", "maxLength": 20 },
+        "projectionVolume": { "type": "number" },
+        "projectionPrice": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "key", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "UI preferences document used by transaction-two-rho",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "selectedKey": { "type": "string", "maxLength": 128 },
+        "isSidebarCollapsed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["userId", "updatedAt"]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "Stock price alert document used by transaction-two-rho",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "portfolioKey": { "type": "string", "maxLength": 128 },
+        "portfolioName": { "type": "string", "maxLength": 200 },
+        "shortName": { "type": "string", "maxLength": 30 },
+        "externalIsin": { "type": "string", "maxLength": 30 },
+        "externalMic": { "type": "string", "maxLength": 20 },
+        "yahooTicker": { "type": "string", "maxLength": 30 },
+        "targetPrice": { "type": "number" },
+        "direction": { "type": "string", "enum": ["above", "below"], "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "triggered": { "type": "boolean" },
+        "triggeredAt": { "type": "string", "maxLength": 64 },
+        "triggeredPrice": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "targetPrice", "direction", "updatedAt"]
+    },
+    "TaxSimulation": {
+      "title": "TaxSimulation",
+      "description": "Saved French income tax simulation parameters for a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "situation": { "type": "string", "enum": ["Couple", "Célibataire", "Veuf"], "maxLength": 32 },
+        "children": { "type": "number" },
+        "sharedCustodyChildren": { "type": "number" },
+        "isIsolatedParent": { "type": "boolean" },
+        "raisedChildFiveYears": { "type": "boolean" },
+        "specialHalfParts": { "type": "number" },
+        "salary1": { "type": "number" },
+        "realExpenses1": { "type": "number" },
+        "treatAsRNI1": { "type": "boolean" },
+        "per1": { "type": "number" },
+        "perCeiling1": { "type": "number" },
+        "salary2": { "type": "number" },
+        "realExpenses2": { "type": "number" },
+        "treatAsRNI2": { "type": "boolean" },
+        "per2": { "type": "number" },
+        "perCeiling2": { "type": "number" },
+        "commonCharges": { "type": "number" },
+        "reduction": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "userId",
+        "situation",
+        "children",
+        "sharedCustodyChildren",
+        "isIsolatedParent",
+        "raisedChildFiveYears",
+        "specialHalfParts",
+        "salary1",
+        "realExpenses1",
+        "treatAsRNI1",
+        "per1",
+        "perCeiling1",
+        "salary2",
+        "realExpenses2",
+        "treatAsRNI2",
+        "per2",
+        "perCeiling2",
+        "commonCharges",
+        "reduction",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document keyed by Firebase Auth UID"
+    },
+    "/users/{userId}/portfolios/{portfolioId}": {
+      "schema": { "$ref": "#/entities/Portfolio" },
+      "description": "Portfolio documents owned by the user (shared app)"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User preference documents (shared app)"
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "User stock price alerts (shared app)"
+    },
+    "/users/{userId}/taxSimulations/{simulationId}": {
+      "schema": { "$ref": "#/entities/TaxSimulation" },
+      "description": "User income tax simulator parameters synced across devices"
+    }
+  }
+}

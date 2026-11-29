@@ -1,0 +1,198 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.userId == userId
+        && data.userId is string && data.userId.size() <= 128
+        && data.email is string && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 200))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidPortfolio(data, userId, portfolioId) {
+      return data.keys().hasAll(['id', 'userId', 'key', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'key', 'name', 'shortName', 'ticker',
+          'externalIsin', 'externalMic', 'yahooTicker', 'rows',
+          'projectionType', 'projectionVolume', 'projectionPrice',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == portfolioId && data.id.size() <= 128
+        && data.userId is string && data.userId == userId && data.userId.size() <= 128
+        && data.key is string && data.key.size() <= 128
+        && (!('name' in data) || (data.name is string && data.name.size() <= 200))
+        && (!('shortName' in data) || (data.shortName is string && data.shortName.size() <= 30))
+        && (!('ticker' in data) || (data.ticker is string && data.ticker.size() <= 100))
+        && (!('externalIsin' in data) || (data.externalIsin is string && data.externalIsin.size() <= 30))
+        && (!('externalMic' in data) || (data.externalMic is string && data.externalMic.size() <= 20))
+        && (!('yahooTicker' in data) || (data.yahooTicker is string && data.yahooTicker.size() <= 30))
+        && (!('rows' in data) || (data.rows is list && data.rows.size() <= 5000))
+        && (!('projectionType' in data) || (data.projectionType is string && data.projectionType.size() <= 20))
+        && (!('projectionVolume' in data) || data.projectionVolume is number)
+        && (!('projectionPrice' in data) || data.projectionPrice is number)
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.keys().hasAll(['userId', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'selectedKey', 'isSidebarCollapsed', 'updatedAt'])
+        && data.userId is string && data.userId == userId && data.userId.size() <= 128
+        && (!('selectedKey' in data) || (data.selectedKey is string && data.selectedKey.size() <= 128))
+        && (!('isSidebarCollapsed' in data) || data.isSidebarCollapsed is bool)
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidAlert(data, userId, alertId) {
+      return data.keys().hasAll(['id', 'userId', 'targetPrice', 'direction', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'portfolioKey', 'portfolioName', 'shortName',
+          'externalIsin', 'externalMic', 'yahooTicker', 'targetPrice',
+          'direction', 'active', 'triggered', 'triggeredAt', 'triggeredPrice',
+          'note', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == alertId && data.id.size() <= 128
+        && data.userId is string && data.userId == userId && data.userId.size() <= 128
+        && (!('portfolioKey' in data) || (data.portfolioKey is string && data.portfolioKey.size() <= 128))
+        && (!('portfolioName' in data) || (data.portfolioName is string && data.portfolioName.size() <= 200))
+        && (!('shortName' in data) || (data.shortName is string && data.shortName.size() <= 30))
+        && (!('externalIsin' in data) || (data.externalIsin is string && data.externalIsin.size() <= 30))
+        && (!('externalMic' in data) || (data.externalMic is string && data.externalMic.size() <= 20))
+        && (!('yahooTicker' in data) || (data.yahooTicker is string && data.yahooTicker.size() <= 30))
+        && data.targetPrice is number && data.targetPrice > 0
+        && data.direction in ['above', 'below']
+        && (!('active' in data) || data.active is bool)
+        && (!('triggered' in data) || data.triggered is bool)
+        && (!('triggeredAt' in data) || data.triggeredAt == null || (data.triggeredAt is string && data.triggeredAt.size() <= 64))
+        && (!('triggeredPrice' in data) || data.triggeredPrice == null || (data.triggeredPrice is number && data.triggeredPrice >= 0))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidTaxSimulation(data, userId, simulationId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'situation', 'children', 'sharedCustodyChildren',
+          'isIsolatedParent', 'raisedChildFiveYears', 'specialHalfParts',
+          'salary1', 'realExpenses1', 'treatAsRNI1', 'per1', 'perCeiling1',
+          'salary2', 'realExpenses2', 'treatAsRNI2', 'per2', 'perCeiling2',
+          'commonCharges', 'reduction', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'situation', 'children', 'sharedCustodyChildren',
+          'isIsolatedParent', 'raisedChildFiveYears', 'specialHalfParts',
+          'salary1', 'realExpenses1', 'treatAsRNI1', 'per1', 'perCeiling1',
+          'salary2', 'realExpenses2', 'treatAsRNI2', 'per2', 'perCeiling2',
+          'commonCharges', 'reduction', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == simulationId && data.id.size() <= 128
+        && data.userId is string && data.userId == userId && data.userId.size() <= 128
+        && data.situation is string && data.situation.size() <= 32 && data.situation in ['Couple', 'Célibataire', 'Veuf']
+        && data.children is number && data.children >= 0 && data.children <= 30
+        && data.sharedCustodyChildren is number && data.sharedCustodyChildren >= 0 && data.sharedCustodyChildren <= data.children
+        && data.isIsolatedParent is bool
+        && data.raisedChildFiveYears is bool
+        && data.specialHalfParts is number && data.specialHalfParts >= 0 && data.specialHalfParts <= 10
+        && data.salary1 is number && data.salary1 >= 0 && data.salary1 <= 1000000000
+        && data.realExpenses1 is number && data.realExpenses1 >= 0 && data.realExpenses1 <= 1000000000
+        && data.treatAsRNI1 is bool
+        && data.per1 is number && data.per1 >= 0 && data.per1 <= 1000000000
+        && data.perCeiling1 is number && data.perCeiling1 >= 0 && data.perCeiling1 <= 1000000000
+        && data.salary2 is number && data.salary2 >= 0 && data.salary2 <= 1000000000
+        && data.realExpenses2 is number && data.realExpenses2 >= 0 && data.realExpenses2 <= 1000000000
+        && data.treatAsRNI2 is bool
+        && data.per2 is number && data.per2 >= 0 && data.per2 <= 1000000000
+        && data.perCeiling2 is number && data.perCeiling2 >= 0 && data.perCeiling2 <= 1000000000
+        && data.commonCharges is number && data.commonCharges >= 0 && data.commonCharges <= 1000000000
+        && data.reduction is number && data.reduction >= 0 && data.reduction <= 1000000000
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId;
+
+      match /portfolios/{portfolioId} {
+        allow get: if isOwner(userId) && isValidId(portfolioId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(portfolioId) && isValidPortfolio(incoming(), userId, portfolioId);
+        allow update: if isOwner(userId) && isValidId(portfolioId) && isValidPortfolio(incoming(), userId, portfolioId)
+          && incoming().userId == existing().userId
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isValidId(portfolioId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow create: if isOwner(userId) && isValidId(settingId) && isValidSettings(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(settingId) && isValidSettings(incoming(), userId)
+          && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(alertId) && isValidAlert(incoming(), userId, alertId);
+        allow update: if isOwner(userId) && isValidId(alertId) && isValidAlert(incoming(), userId, alertId)
+          && incoming().userId == existing().userId
+          && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /taxSimulations/{simulationId} {
+        allow get: if isOwner(userId) && isValidId(simulationId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(simulationId) && isValidTaxSimulation(incoming(), userId, simulationId);
+        allow update: if isOwner(userId) && isValidId(simulationId) && isValidTaxSimulation(incoming(), userId, simulationId)
+          && incoming().userId == existing().userId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'situation', 'children', 'sharedCustodyChildren',
+            'isIsolatedParent', 'raisedChildFiveYears', 'specialHalfParts',
+            'salary1', 'realExpenses1', 'treatAsRNI1', 'per1', 'perCeiling1',
+            'salary2', 'realExpenses2', 'treatAsRNI2', 'per2', 'perCeiling2',
+            'commonCharges', 'reduction', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(simulationId);
+      }
+    }
+  }
+}
