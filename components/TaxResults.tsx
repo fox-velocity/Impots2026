@@ -50,7 +50,6 @@ export const TaxResults: React.FC<TaxResultsProps> = ({ results, inputs }) => {
         <div className="flex items-center justify-between mb-6">
             <div>
                 <h3 className="text-xl font-bold text-indigo-900">Prélèvement à la source</h3>
-                <p className="text-sm text-indigo-600">À compter de septembre 2025</p>
             </div>
             <div className="bg-white p-2 rounded-lg shadow-sm">
                 <CheckCircle2 className="text-emerald-500" size={24} />
