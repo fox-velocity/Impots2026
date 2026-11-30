@@ -1,6 +1,6 @@
 import React from 'react';
 import { User } from 'firebase/auth';
-import { Cloud, RefreshCw, LogOut, FileDown, Lock } from 'lucide-react';
+import { Cloud, RefreshCw, LogOut, FileDown, Lock, HelpCircle } from 'lucide-react';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -11,10 +11,12 @@ interface CloudSyncCardProps {
   lastSyncedAt: string | null;
   statusMessage: string | null;
   canDownloadPdf: boolean;
+  isFaqOpen: boolean;
   onLogin: () => void;
   onLogout: () => void;
   onSync: () => void;
   onDownloadPdf: () => void;
+  onToggleFaq: () => void;
 }
 
 export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
@@ -24,10 +26,12 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
   lastSyncedAt,
   statusMessage,
   canDownloadPdf,
+  isFaqOpen,
   onLogin,
   onLogout,
   onSync,
   onDownloadPdf,
+  onToggleFaq,
 }) => {
   if (user) {
     const displayName = user.displayName || user.email?.split('@')[0] || 'Utilisateur';
@@ -106,6 +110,21 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
 
             <button
               type="button"
+              onClick={onToggleFaq}
+              aria-pressed={isFaqOpen}
+              title={isFaqOpen ? 'Revenir au simulateur' : 'Consulter la foire aux questions'}
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                isFaqOpen
+                  ? 'text-white bg-indigo-600 border-indigo-500 hover:bg-indigo-500'
+                  : 'text-indigo-200 bg-indigo-500/15 border-indigo-400/30 hover:bg-indigo-500/25 hover:border-indigo-400'
+              }`}
+            >
+              <HelpCircle size={13} />
+              <span>FAQ</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onSync}
               disabled={syncStatus === 'syncing'}
               title="Forcer la synchronisation avec le cloud"
@@ -163,6 +182,21 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
           >
             <Lock size={13} />
             <span>Télécharger en PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleFaq}
+            aria-pressed={isFaqOpen}
+            title={isFaqOpen ? 'Revenir au simulateur' : 'Consulter la foire aux questions'}
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-bold border transition-all flex-shrink-0 cursor-pointer ${
+              isFaqOpen
+                ? 'text-white bg-indigo-600 border-indigo-500 hover:bg-indigo-500'
+                : 'text-indigo-200 bg-indigo-500/15 border-indigo-400/30 hover:bg-indigo-500/25 hover:border-indigo-400'
+            }`}
+          >
+            <HelpCircle size={13} />
+            <span>FAQ</span>
           </button>
 
           <button
