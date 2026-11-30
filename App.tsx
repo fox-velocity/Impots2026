@@ -15,6 +15,7 @@ import {
   subscribeToTaxSimulation,
   sanitizeTaxInputs,
 } from './utils/firebase.ts';
+import { exportSimulationPdf } from './utils/pdfExport.ts';
 import { TaxInputs, SimulationResult } from './types.ts';
 import { FileText, Calculator, AlertTriangle } from 'lucide-react';
 
@@ -231,6 +232,16 @@ const App: React.FC = () => {
     setInputs({ ...DEFAULT_VALUES });
   };
 
+  const handleDownloadPdf = () => {
+    if (!user || !results) return;
+    const userName = user.displayName || user.email?.split('@')[0] || 'Utilisateur';
+    exportSimulationPdf(inputs, results, {
+      userName,
+      userEmail: user.email,
+      simulatedAt: new Date(),
+    });
+  };
+
   return (
     <div className="min-h-screen font-sans pt-16 md:pt-24">
       <Banner />
@@ -294,9 +305,11 @@ const App: React.FC = () => {
           syncStatus={syncStatus}
           lastSyncedAt={lastSyncedAt}
           statusMessage={statusMessage}
+          canDownloadPdf={Boolean(user && results)}
           onLogin={() => { void handleGoogleLogin(); }}
           onLogout={() => { void handleGoogleLogout(); }}
           onSync={() => { void handleForceSync(); }}
+          onDownloadPdf={handleDownloadPdf}
         />
 
         <footer className="mt-6 bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 rounded-xl px-5 py-4 flex items-start space-x-3 shadow-sm">
