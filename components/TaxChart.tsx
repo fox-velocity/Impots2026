@@ -140,6 +140,9 @@ export const TaxChart: React.FC<TaxChartProps> = ({ bracketData, qf, parts, perS
                 <div className="p-2.5 bg-white border border-slate-300 rounded-lg font-mono text-slate-800 font-semibold">
                   {perSimulation.investAmount.toLocaleString('fr-FR')} €
                 </div>
+                <span className="text-[11px] text-slate-500 block mt-1">
+                  Plafond déduction max : 38 448 €
+                </span>
               </div>
               <div>
                 <span className="text-xs text-green-700 uppercase font-bold block mb-1">Gain impôt</span>
@@ -151,7 +154,7 @@ export const TaxChart: React.FC<TaxChartProps> = ({ bracketData, qf, parts, perS
           </>
         ) : (
           <p className="text-sm text-slate-500 italic">
-            Le PER n'offre pas d'avantage fiscal immédiat pour les foyers non imposables.
+            {perSimulation.message || "Le PER n'offre pas d'avantage fiscal immédiat pour les foyers non imposables."}
           </p>
         )}
       </div>

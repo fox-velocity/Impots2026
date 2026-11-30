@@ -43,6 +43,7 @@ const THRESHOLDS = {
     DECOTE_COUPLE_THRESHOLD: 3277,
     DECOTE_RATE: 0.4525,
     RECOUVREMENT_THRESHOLD: 61,
+    MAX_PER_DEDUCTION: 38448,
 };
 
 function calculateDeduction(salary: number, realExpenses: number): number {
@@ -315,9 +316,24 @@ export function runSimulation(inputs: TaxInputs): SimulationResult {
         const partsForMarginal = isCapped ? partsBase : partsFoyer;
         const currentQfForTmi = rni / partsForMarginal;
         const rniToInvest = Math.max(0, (currentQfForTmi - lowerBracket.limit) * partsForMarginal);
-        perInvest = Math.round(rniToInvest);
-        perSaving = Math.round(rniToInvest * effectiveTmi);
-        perMessage = `TMI Effectif : ${Math.round(effectiveTmi * 100)}%. Montant à investir pour baisser d'une tranche.`;
+        const remainingMaxPer = Math.max(0, THRESHOLDS.MAX_PER_DEDUCTION - totalPerDeducted);
+        const neededRounded = Math.round(rniToInvest);
+
+        if (remainingMaxPer <= 0) {
+            perInvest = 0;
+            perSaving = 0;
+            perMessage = `Plafond maximum de déduction PER (${THRESHOLDS.MAX_PER_DEDUCTION.toLocaleString('fr-FR')} €) déjà atteint.`;
+        } else if (neededRounded > remainingMaxPer) {
+            perInvest = Math.round(remainingMaxPer);
+            perSaving = Math.round(perInvest * effectiveTmi);
+            perMessage = totalPerDeducted > 0
+                ? `TMI Effectif : ${Math.round(effectiveTmi * 100)}%. Plafonné au solde disponible de ${perInvest.toLocaleString('fr-FR')} € (déduction max de ${THRESHOLDS.MAX_PER_DEDUCTION.toLocaleString('fr-FR')} €, sur ${neededRounded.toLocaleString('fr-FR')} € pour changer de tranche).`
+                : `TMI Effectif : ${Math.round(effectiveTmi * 100)}%. Plafonné à la déduction max de ${THRESHOLDS.MAX_PER_DEDUCTION.toLocaleString('fr-FR')} € (sur ${neededRounded.toLocaleString('fr-FR')} € pour changer de tranche).`;
+        } else {
+            perInvest = neededRounded;
+            perSaving = Math.round(rniToInvest * effectiveTmi);
+            perMessage = `TMI Effectif : ${Math.round(effectiveTmi * 100)}%. Montant à investir pour baisser d'une tranche.`;
+        }
     }
 
     return {
